@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字の流体シミュレーション</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: monospace; background-color: #080808; color: #00ff00; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <h1 style="color: white;">文字の流体シミュレーション</h1>
+    <label for="velocity" style="color: white;">速度 (v) [px/frame]:</label>
+    <input type="number" id="velocity" value="2" min="0"><br><br>
+    
+    <label for="density" style="color: white;">文字の密度:</label>
+    <input type="number" id="density" value="100" min="1"><br><br>
+
+    <button onclick="updateSimulation()">シミュレーション開始</button>
+
+    <script>
+        const canvas = document.createElement('canvas');
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        // ウィンドウサイズに合わせてキャンバスのサイズを設定
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:'\",.<>?/`~";
+        const particles = [];
+        let velocity = 2;
+        let density = 100;
+
+        // 文字の粒子を作成
+        function createParticles() {
+            for (let i = 0; i < density; i++) {
+                const char = characters[Math.floor(Math.random() * characters.length)];
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const speedX = Math.random() * 2 - 1;  // x方向の速度
+                const speedY = Math.random() * 2 - 1;  // y方向の速度
+                particles.push({ char, x, y, speedX, speedY });
+            }
+        }
+
+        // パーティクル（文字）を更新
+        function updateParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                const particle = particles[i];
+
+                // 速度に基づいて動かす
+                particle.x += velocity * particle.speedX;
+                particle.y += velocity * particle.speedY;
+
+                // 壁にぶつかったら反転
+                if (particle.x < 0 || particle.x > canvas.width) {
+                    particle.speedX *= -1;
+                }
+                if (particle.y < 0 || particle.y > canvas.height) {
+                    particle.speedY *= -1;
+                }
+            }
+        }
+
+        // 画面にパーティクルを描画
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);  // 背景をクリア
+
+            // フォントを指定
+            ctx.font = "20px monospace";
+            ctx.fillStyle = "#00ff00";
+
+            // パーティクルを描画
+            for (let i = 0; i < particles.length; i++) {
+                const particle = particles[i];
+                ctx.fillText(particle.char, particle.x, particle.y);  // 文字を描画
+                const colorValue = Math.floor(Math.random() * 256); // ランダムな色
+
+                // グラデーション色
+                ctx.fillStyle = `rgb(${colorValue}, ${255 - colorValue}, ${Math.random() * 100 + 155})`;
+
+            }
+        }
+    
+
+        // アニメーションループ
+        function animate() {
+            updateParticles();
+            drawParticles();
+            requestAnimationFrame(animate);
+        }
+
+        // シミュレーションの更新
+        function updateSimulation() {
+            velocity = parseFloat(document.getElementById('velocity').value);
+            density = parseFloat(document.getElementById('density').value);
+
+            // パーティクルの初期化
+            particles.length = 0;  // 配列をリセット
+            createParticles();
+        }
+
+        // 初期化
+        function init() {
+            createParticles();
+            animate();
+        }
+
+        init();
+    </script>
+</body>
+</html>
